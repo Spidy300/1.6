@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+   <title>NIKA - Gemini AI Chat</title>
+   <!-- Load Tailwind CSS for utility and responsiveness -->
+   <script src="https://cdn.tailwindcss.com"></script>
+   <!-- Load Font Awesome for icons -->
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+   
+   <!-- Custom Styles (Adapted from style.css) -->
+   <style>
+       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+       
+       /* Base and Layout */
+       body {
+           font-family: 'Inter', sans-serif;
+           background-color: #f9f9f9;
+           color: #333;
+           margin: 0;
+           padding: 0;
+           height: 100vh;
+           height: 100dvh;
+           overflow: hidden;
+       }
+
+       .app-layout {
+           display: flex;
+           height: 100vh;
+           height: 100dvh;
+           width: 100%;
+       }
+
+       /* Sidebar (Dark Mode) */
+       .sidebar {
+           width: 260px;
+           background-color: #202123;
+           color: #ececf1;
+           display: flex;
+           flex-direction: column;
+           padding: 12px;
+           flex-shrink: 0;
+           border-right: 1px solid #3a3a3a;
+       }
+
+       .new-chat-button {
+           background-color: transparent;
+           border: 1px solid #555;
+           color: #fff;
+           padding: 12px 10px;
+           border-radius: 8px;
+           cursor: pointer;
+           font-size: 0.95rem;
+           text-align: left;
+           display: flex;
+           align-items: center;
+           gap: 8px;
+           transition: background-color 0.2s;
+       }
+
+       .new-chat-button:hover {
+           background-color: #2a2b32;
+       }
+
+       .chat-logs {
+           flex-grow: 1;
+           overflow-y: auto;
+           margin-top: 20px;
+       }
+
+       .chat-logs h3 {
+           color: #8e8e8e;
+           font-size: 0.8rem;
+           text-transform: uppercase;
+           padding: 0 10px;
+           margin-bottom: 8px;
+       }
+
+       .chat-logs ul {
+           list-style: none;
+           padding: 0;
+           margin: 0;
+       }
+
+       .chat-logs li a {
+           display: block;
+           padding: 10px 12px;
+           border-radius: 8px;
+           color: #ececf1;
+           text-decoration: none;
+           font-size: 0.9rem;
+           white-space: nowrap;
+           overflow: hidden;
+           text-overflow: ellipsis;
+           transition: background-color 0.2s;
+       }
+
+       .chat-logs li a:hover {
+           background-color: #2a2b32;
+       }
+       
+       .sidebar-footer {
+           padding: 15px 10px;
+           border-top: 1px solid #3a3a3a;
+           flex-shrink: 0;
+       }
+
+       /* Main Chat Container (Light Mode) */
+       .chat-container {
+           flex: 1;
+           display: flex;
+           flex-direction: column;
+           background-color: #ffffff;
+           height: 100vh;
+           height: 100dvh;
+       }
+
+       .chat-header {
+           background-color: #ffffff;
+           color: #333;
+           padding: 15px 20px;
+           border-bottom: 1px solid #e0e0e0;
+           flex-shrink: 0;
+       }
+
+       /* Centered Chat Messages */
+       .chat-messages-wrapper {
+           flex: 1;
+           overflow-y: auto;
+           padding: 20px;
+       }
+
+       .chat-messages {
+           max-width: 768px;
+           margin: 0 auto;
+           display: flex;
+           flex-direction: column;
+           gap: 15px;
+       }
+
+       .message {
+           padding: 12px 18px;
+           border-radius: 18px;
+           max-width: 85%;
+           line-height: 1.5;
+           word-wrap: break-word;
+           display: flex;
+           flex-direction: column;
+           gap: 8px; /* Spacing between text and image */
+       }
+
+       .message.user {
+           background-color: #d1eaff;
+           color: #333;
+           align-self: flex-end;
+           border-bottom-right-radius: 4px;
+       }
+
+       .message.bot {
+           background-color: #f3f4f6;
+           color: #1f2937;
+           align-self: flex-start;
+           border-bottom-left-radius: 4px;
+       }
+       
+       /* Message Image Styling */
+       .message img {
+           max-width: 100%;
+           height: auto;
+           border-radius: 8px;
+           box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+       }
+
+       /* Centered Input Form */
+       .chat-input-wrapper {
+           padding: 20px;
+           width: 100%;
+           background-color: #ffffff;
+           border-top: 1px solid #e0e0e0;
+           flex-shrink: 0;
+           box-sizing: border-box;
+           padding-bottom: calc(20px + env(safe-area-inset-bottom));
+       }
+
+       .chat-input-container {
+           max-width: 768px;
+           margin: 0 auto;
+           border: 1px solid #ccc;
+           border-radius: 12px;
+           display: flex;
+           flex-direction: column;
+           padding: 10px;
+           gap: 5px;
+       }
+       
+       .chat-input-form {
+           display: flex;
+           align-items: center;
+           gap: 10px;
+       }
+       
+       #user-input {
+           flex: 1;
+           border: none;
+           outline: none;
+           resize: none;
+           font-size: 1rem;
+           font-family: 'Inter', sans-serif;
+           padding: 8px 0;
+           background: transparent;
+           max-height: 200px;
+       }
+
+       .icon-button {
+           background: none;
+           border: none;
+           color: #6c757d;
+           font-size: 1.3rem;
+           cursor: pointer;
+           padding: 5px;
+           transition: color 0.2s;
+       }
+
+       .icon-button:hover {
+           color: #333;
+       }
+
+       #send-button {
+           width: 36px;
+           height: 36px;
+           border: none;
+           background-color: #1e3a8a;
+           color: white;
+           border-radius: 8px;
+           cursor: pointer;
+           font-size: 1rem;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           transition: background-color 0.3s;
+       }
+
+       #send-button:hover {
+           background-color: #1d4ed8;
+       }
+
+       .footer-text {
+           font-size: 0.75rem;
+           color: #888;
+           text-align: center;
+           margin-top: 10px;
+       }
+       
+       /* Image Preview Area */
+       #image-preview-container {
+           display: none; /* Hidden by default */
+           position: relative;
+           padding-top: 5px;
+           padding-bottom: 5px;
+           border-top: 1px solid #eee;
+           margin-top: 5px;
+       }
+
+       #image-preview-container.active {
+           display: block;
+       }
+
+       #image-preview {
+           max-width: 120px;
+           max-height: 120px;
+           border-radius: 8px;
+           object-fit: contain;
+           box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+       }
+
+       #remove-image-button {
+           position: absolute;
+           top: 0;
+           left: 110px;
+           background: rgba(220, 53, 69, 0.9);
+           color: white;
+           border: none;
+           border-radius: 50%;
+           width: 20px;
+           height: 20px;
+           font-size: 12px;
+           line-height: 1;
+           cursor: pointer;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+       }
+
+
+       /* Responsiveness */
+       @media (max-width: 768px) {
+           .sidebar {
+               display: none;
+           }
+
+           .chat-container {
+               width: 100%;
+               height: 100dvh;
+           }
+           
+           .chat-messages-wrapper,
+           .chat-input-wrapper {
+               padding-left: 10px;
+               padding-right: 10px;
+           }
+
+           .chat-input-container {
+               max-width: 100%;
+               margin: 0;
+               border: 1px solid #ccc; /* Keep border on mobile */
+               border-radius: 12px;
+               padding: 5px 10px;
+           }
+
+           .chat-input-wrapper {
+               padding: 10px 0;
+           }
+       }
+   </style>
+
+   <!-- Google Tag Manager (from original file, kept for integrity) -->
+   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+   })(window,document,'script','dataLayer','GTM-T5CH8BWB');</script>
+</head>
+<body>
+   
+   <div class="app-layout">
+       <aside class="sidebar">
+           <button class="new-chat-button">
+               <i class="fas fa-plus"></i> New Chat
+           </button>
+           <div class="chat-logs">
+               <h3>Chat History</h3>
+               <ul id="chat-logs-list">
+                   <li><a href="#">..</a></li>
+                   <li><a href="#"></a></li>
+                   <li><a href="#">Code a python script</a></li>
+               </ul>
+           </div>
+           <div class="sidebar-footer">
+               <div class="social-links">
+                   <a href="https://www.facebook.com/ig.acluffytaro" target="_blank" title="Facebook">
+                       <i class="fab fa-facebook-f"></i>
+                   </a>
+                   <a href="https://www.instagram.com/ig_acluffytaro?igsh=ajFvM2c4YXg5bGt0" target="_blank" title="Instagram">
+                       <i class="fab fa-instagram"></i>
+                   </a>
+               </div>
+           </div>
+       </aside>
+
+       <div class="chat-container">
+           <div class="chat-header">
+               <h2>NIKA-Ai Gemini 2.5</h2>
+           </div>
+           <div class="chat-messages-wrapper" id="chat-messages-wrapper">
+               <div class="chat-messages" id="chat-messages">
+                   <div class="message bot">
+                       Hello! I'm NIKA, powered by Gemini. Ask me anything, or upload an image for me to analyze!
+                   </div>
+               </div>
+           </div>
+           <div class="chat-input-wrapper">
+               <div class="chat-input-container">
+                   
+                   <div id="image-preview-container">
+                       <img id="image-preview" src="" alt="Selected Image Preview">
+                       <button id="remove-image-button" title="Remove Image">
+                           <i class="fas fa-times"></i>
+                       </button>
+                   </div>
+
+                   <div class="chat-input-form">
+                       <!-- Hidden file input for image uploads -->
+                       <input type="file" id="image-upload" accept="image/*" class="hidden">
+                       
+                       <!-- File/Image Attachment Button -->
+                       <button class="icon-button" id="attach-button" title="Attach Image">
+                           <i class="fas fa-paperclip"></i>
+                       </button>
+
+                       <textarea id="user-input" placeholder="Message NIKA..." rows="1" oninput='this.style.height = "";this.style.height = this.scrollHeight + "px"'></textarea>
+                       
+                       <button id="send-button">
+                           <i class="fas fa-arrow-up"></i>
+                       </button>
+                   </div>
+               </div>
+               <p class="footer-text">NIKA-Ai 1.0 ©2025 Sudeep. Now running on Gemini 2.5.</p>
+           </div>
+       </div>
+   </div>
+
+   <!-- JavaScript Logic (Adapted from script.js) -->
+   <script>
+       document.addEventListener("DOMContentLoaded", () => {
+           const chatMessages = document.getElementById("chat-messages");
+           const userInput = document.getElementById("user-input");
+           const sendButton = document.getElementById("send-button");
+           const attachButton = document.getElementById("attach-button");
+           const imageUpload = document.getElementById("image-upload");
+           const imagePreviewContainer = document.getElementById("image-preview-container");
+           const imagePreview = document.getElementById("image-preview");
+           const removeImageButton = document.getElementById("remove-image-button");
+           const loadingIndicator = document.createElement("div");
+           
+           loadingIndicator.classList.add("message", "bot", "loading", "animate-pulse");
+           loadingIndicator.textContent = "NIKA is thinking...";
+
+           // Configuration for Gemini API
+           const API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent";
+           const apiKey = ""; // Canvas runtime provides this
+           const MAX_RETRIES = 5;
+
+           // Global variable to store the selected image data as { mimeType, data: base64_string }
+           let selectedImage = null;
+           
+           // Conversation history stores objects with a 'role' and an array of 'parts'
+           // Each part can be text or inlineData (for images)
+           const conversationHistory = [
+               {
+                   role: "user", // Initial 'user' message to set the system instruction
+                   parts: [{ text: "You are a helpful and friendly assistant named NIKA. Keep your answers concise and accurate." }]
+               },
+               {
+                   role: "model", // Initial 'model' response is the welcome message
+                   parts: [{ text: "Hello! I'm NIKA, powered by Gemini. Ask me anything, or upload an image for me to analyze!" }]
+               }
+           ];
+
+           // Event Listeners
+           sendButton.addEventListener("click", sendMessage);
+           userInput.addEventListener("keypress", (event) => {
+               if (event.key === "Enter" && !event.shiftKey) {
+                   event.preventDefault(); // Prevent new line in textarea
+                   sendMessage();
+               }
+           });
+
+           // Image Upload Logic
+           attachButton.addEventListener("click", () => imageUpload.click());
+           
+           imageUpload.addEventListener("change", async (event) => {
+               const file = event.target.files[0];
+               if (file) {
+                   try {
+                       const imageBase64 = await toBase64(file);
+                       selectedImage = imageBase64;
+                       imagePreview.src = `data:${selectedImage.mimeType};base64,${selectedImage.data}`;
+                       imagePreviewContainer.classList.add("active");
+                   } catch (error) {
+                       console.error("Error converting file to base64:", error);
+                       alertMessage("Error loading image. Please try a different file.");
+                       selectedImage = null;
+                   }
+               }
+           });
+
+           removeImageButton.addEventListener("click", removeImage);
+
+           function removeImage() {
+               selectedImage = null;
+               imageUpload.value = null; // Clear the file input
+               imagePreview.src = "";
+               imagePreviewContainer.classList.remove("active");
+               // Reset textarea height if it grew
+               userInput.style.height = "auto";
+           }
+           
+           // Utility function to convert File to Base64
+           function toBase64(file) {
+               return new Promise((resolve, reject) => {
+                   const reader = new FileReader();
+                   reader.readAsDataURL(file);
+                   reader.onload = () => resolve({
+                       mimeType: file.type,
+                       data: reader.result.split(',')[1] // Get base64 content
+                   });
+                   reader.onerror = error => reject(error);
+               });
+           }
+
+           function sendMessage() {
+               const messageText = userInput.value.trim();
+               
+               // Must have text, an image, or both
+               if (messageText === "" && selectedImage === null) return;
+               
+               // Construct the user message parts
+               const userParts = [];
+               if (selectedImage) {
+                   userParts.push({ inlineData: selectedImage });
+               }
+               if (messageText !== "") {
+                   userParts.push({ text: messageText });
+               }
+
+               // Add to history and display message
+               const userMessageForHistory = { role: "user", parts: userParts };
+               conversationHistory.push(userMessageForHistory);
+               displayMessage(userMessageForHistory.parts, "user");
+
+               // Clear input and image
+               userInput.value = "";
+               userInput.style.height = "auto";
+               removeImage();
+               
+               // Get bot response
+               getBotResponse();
+           }
+
+           function displayMessage(parts, sender) {
+               const messageElement = document.createElement("div");
+               messageElement.classList.add("message", sender);
+               
+               parts.forEach(part => {
+                   if (part.text) {
+                       const textNode = document.createElement('p');
+                       textNode.textContent = part.text;
+                       messageElement.appendChild(textNode);
+                   } else if (part.inlineData) {
+                       const img = document.createElement('img');
+                       img.src = `data:${part.inlineData.mimeType};base64,${part.inlineData.data}`;
+                       img.alt = sender === 'user' ? "User uploaded image" : "AI generated image";
+                       messageElement.appendChild(img);
+                   }
+               });
+
+               chatMessages.appendChild(messageElement);
+               chatMessages.scrollTop = chatMessages.scrollHeight;
+           }
+
+           // Simple custom modal/alert replacement
+           function alertMessage(message) {
+               // In a real app, this would be a custom modal, but for simplicity:
+               console.warn("User Alert:", message);
+               const errorElement = document.createElement("div");
+               errorElement.classList.add("message", "bot", "error");
+               errorElement.textContent = `[System Message] ${message}`;
+               chatMessages.appendChild(errorElement);
+               chatMessages.scrollTop = chatMessages.scrollHeight;
+           }
+           
+           async function getBotResponse() {
+               // Display loading indicator
+               chatMessages.appendChild(loadingIndicator);
+               chatMessages.scrollTop = chatMessages.scrollHeight;
+               
+               const payload = {
+                   contents: conversationHistory,
+               };
+               
+               // Implement Exponential Backoff
+               for (let i = 0; i < MAX_RETRIES; i++) {
+                   let delay = Math.pow(2, i) * 1000; // 1s, 2s, 4s, 8s, 16s...
+
+                   try {
+                       const response = await fetch(`${API_URL}?key=${apiKey}`, {
+                           method: "POST",
+                           headers: { "Content-Type": "application/json" },
+                           body: JSON.stringify(payload)
+                       });
+
+                       // 429 Too Many Requests -> retry
+                       if (response.status === 429 && i < MAX_RETRIES - 1) {
+                           await new Promise(resolve => setTimeout(resolve, delay));
+                           continue; 
+                       }
+
+                       const data = await response.json();
+                       
+                       // Remove loading indicator regardless of success/fail
+                       loadingIndicator.remove(); 
+
+                       if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                           const botParts = data.candidates[0].content.parts;
+                           
+                           // Check if the response is valid
+                           if (botParts && botParts.length > 0) {
+                               // Add response to history
+                               conversationHistory.push({ role: "model", parts: botParts });
+                               // Display response
+                               displayMessage(botParts, "bot");
+                               return; // Success!
+                           }
+                       } else if (data.error) {
+                           console.error("API Error:", data.error.message);
+                           alertMessage(`API Error: ${data.error.message}`);
+                       } else {
+                           alertMessage("Error: Could not get a response from the model.");
+                       }
+                       return; // Exit loop on success or non-retryable error
+                       
+                   } catch (error) {
+                       // Network error or JSON parsing error
+                       if (i < MAX_RETRIES - 1) {
+                           // Retry after delay
+                           await new Promise(resolve => setTimeout(resolve, delay));
+                       } else {
+                           // Max retries reached
+                           loadingIndicator.remove();
+                           console.error("Error calling Gemini API:", error);
+                           alertMessage("Network Error: Failed to fetch response after multiple retries.");
+                           return;
+                       }
+                   }
+               }
+           }
+       });
+   </script>
+
+   <!-- Google Tag Manager NoScript (from original file, kept for integrity) -->
+   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T5CH8BWB"
+   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XMMF5SSSKQ"></script>
+   <script>
+     window.dataLayer = window.dataLayer || [];
+     function gtag(){dataLayer.push(arguments);}
+     gtag('js', new Date());
+
+     gtag('config', 'G-XMMF5SSSKQ');
+   </script>
+</body>
+</html>
